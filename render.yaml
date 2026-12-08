@@ -1,0 +1,41 @@
+# Render Blueprint: backend API + a separate ingestion worker. Database is Supabase (see docs/deployment.md),
+# files go to Cloudflare R2, the frontend is deployed on Vercel. Secrets are never stored here (sync: false).
+services:
+  - type: web
+    name: aera-api
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    # The embedding model needs ~1.5 GB RAM: choose an instance with at least 2 GB (not a 512 MB free tier).
+    plan: standard
+    healthCheckPath: /ready
+    autoDeploy: false
+    envVars: &common
+      - { key: ENVIRONMENT, value: production }
+      - { key: DATABASE_URL, sync: false }          # postgresql+asyncpg://... Supabase direct or session-pooler URL
+      - { key: JWT_SECRET_KEY, generateValue: true }
+      - { key: CORS_ORIGINS, sync: false }          # https://<your-vercel-domain>
+      - { key: STORAGE_BACKEND, value: s3 }
+      - { key: OBJECT_STORAGE_ENDPOINT, sync: false } # https://<account>.r2.cloudflarestorage.com
+      - { key: OBJECT_STORAGE_BUCKET, sync: false }
+      - { key: OBJECT_STORAGE_ACCESS_KEY, sync: false }
+      - { key: OBJECT_STORAGE_SECRET_KEY, sync: false }
+      - { key: OPENROUTER_API_KEY, sync: false }
+      - { key: LANGSMITH_TRACING, value: "false" }
+      - { key: TRUSTED_PROXY_COUNT, value: "1" }  # Render's proxy; browsers calling the API directly
+      - { key: BFF_SHARED_SECRET, sync: false }   # same value as the frontend's BFF_SHARED_SECRET (32+ chars)
+      - { key: MFA_ENCRYPTION_KEY, sync: false }  # Fernet key, see backend/.env.example; keep it stable
+      - { key: EMAIL_BACKEND, value: resend }
+      - { key: RESEND_API_KEY, sync: false }
+      - { key: EMAIL_FROM, sync: false }          # AERA <no-reply@your-verified-domain.com>
+      - { key: APP_BASE_URL, sync: false }        # https://<your-vercel-domain>
+
+  - type: worker
+    name: aera-worker
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: standard
+    dockerCommand: python -m app.workers.ingest
+    autoDeploy: false
+    envVars: *common

@@ -1,0 +1,58 @@
+﻿# Local development stack: PostgreSQL (with pgvector) + backend API.
+# Frontend runs with `npm run dev` for fast refresh (see README), or `docker compose --profile full up --build`
+# to run the production-built frontend image too.
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: aera
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-aera_dev_pw}
+      POSTGRES_DB: aera
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aera -d aera"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      args:
+        # false = small image without the embedding model (indexing will fail loudly). Default true.
+        INSTALL_ML: ${INSTALL_ML:-true}
+    environment:
+      ENVIRONMENT: development
+      DATABASE_URL: postgresql+asyncpg://aera:${POSTGRES_PASSWORD:-aera_dev_pw}@db:5432/aera
+      # Required: set in your shell or a root .env file. No default on purpose.
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set JWT_SECRET_KEY (>= 32 chars)}
+      CORS_ORIGINS: http://localhost:3000
+      # Runs ingestion inside the API process: enough for local use; production uses a separate worker.
+      RUN_INGESTION_WORKER: "true"
+      # Optional LLM access (unset = answers fall back to cited passages).
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+    volumes:
+      - uploads:/app/.local-storage
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    profiles: ["full"]
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
+  uploads:

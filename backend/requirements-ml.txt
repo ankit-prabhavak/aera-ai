@@ -1,0 +1,4 @@
+# Local embedding model (Sentence Transformers). Large: pulls in PyTorch.
+# Install for real indexing: pip install -r requirements-ml.txt
+# CPU-only PyTorch (smaller): pip install torch --index-url https://download.pytorch.org/whl/cpu
+sentence-transformers>=3.0
