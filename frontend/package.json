@@ -11,17 +11,20 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@fontsource-variable/source-serif-4": "^5.3.2",
     "@hookform/resolvers": "^7.0.8",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "geist": "^1.9.2",
-    "lucide-react": "^1.77.0",
+    "lucide-react": "^1.90.0",
     "next": "16.4.6",
     "qrcode": "^1.5.4",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-hook-form": "^7.92.0",
+    "react-markdown": "^10.1.0",
     "recharts": "^3.11.3",
+    "remark-gfm": "^4.0.1",
     "tailwind-merge": "^3.7.1",
     "zod": "^4.6.7"
   },

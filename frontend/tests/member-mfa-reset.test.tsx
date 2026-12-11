@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -14,7 +14,12 @@ vi.mock("@/components/analysis-panel", () => ({ AnalysisPanel: () => null }));
 vi.mock("@/components/chat-panel", () => ({ ChatPanel: () => null }));
 vi.mock("@/components/workflows-panel", () => ({ WorkflowsPanel: () => null }));
 vi.mock("@/components/documents-panel", () => ({ DocumentsPanel: () => null }));
-vi.mock("next/navigation", () => ({ useParams: () => ({ id: "ws1" }) }));
+vi.mock("next/navigation", () => ({
+  useParams: () => ({ id: "ws1" }),
+  useRouter: () => ({ replace: vi.fn() }),
+  usePathname: () => "/workspaces/ws1",
+  useSearchParams: () => ({ get: () => "team" }),
+}));
 vi.mock("@/components/auth-provider", () => ({ useAuth: () => ({ user: { id: "me", email: "me@x.com" } }) }));
 
 function setup(myRole: "owner" | "admin") {
@@ -47,14 +52,16 @@ describe("member MFA reset", () => {
 
   it("lets an owner reset only another member who has MFA, after confirming", async () => {
     setup("owner");
-    const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
     render(<WorkspacePage />);
     const button = await screen.findByRole("button", { name: /Reset two-factor authentication for bob@x.com/ });
     expect(screen.queryByRole("button", { name: /Reset two-factor authentication for cy@x.com/ })).toBeNull();
     expect(screen.queryByRole("button", { name: /Reset two-factor authentication for me@x.com/ })).toBeNull();
 
     await userEvent.click(button);
-    expect(confirm).toHaveBeenCalled();
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog).toHaveTextContent("bob@x.com");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Reset" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
     await waitFor(() =>
       expect(apiMock).toHaveBeenCalledWith("/workspaces/ws1/members/u2/mfa-reset", { method: "POST" }),
     );
@@ -62,9 +69,10 @@ describe("member MFA reset", () => {
 
   it("does nothing when the owner cancels the confirmation", async () => {
     setup("owner");
-    vi.spyOn(window, "confirm").mockReturnValue(false);
     render(<WorkspacePage />);
     await userEvent.click(await screen.findByRole("button", { name: /Reset two-factor authentication for bob@x.com/ }));
+    await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
     expect(apiMock).not.toHaveBeenCalledWith("/workspaces/ws1/members/u2/mfa-reset", expect.anything());
   });
 

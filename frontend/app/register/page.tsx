@@ -9,6 +9,7 @@ export const metadata = { title: "Create account - AERA" };
 export default function RegisterPage() {
   return (
     <AuthFormShell
+      panel="register"
       title="Create your workspace"
       subtitle="Set up your organization and first knowledge workspace."
       footer={

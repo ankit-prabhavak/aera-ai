@@ -1,45 +1,56 @@
 @import "tailwindcss";
+@import "@fontsource-variable/source-serif-4/opsz.css";
 
-/* Black-and-white foundation, neutral surfaces, electric blue accent. */
+/* Cool off-white paper, deep green-black ink, one teal accent meaning "verified", and a highlighter yellow
+   used only for text an answer actually cites. Dark mode is its own set, not an inversion. */
 :root {
-  --background: #ffffff;
-  --foreground: #0a0a0a;
+  --background: #f5f7f6;
+  --foreground: #14201e;
   --card: #ffffff;
-  --muted: #f4f4f5;
-  --muted-foreground: #5b5b66;
-  --border: #e4e4e7;
-  --accent: #1f4dff;
+  --muted: #eaefed;
+  --muted-foreground: #52615d;
+  --border: #d9e0dd;
+  --accent: #0b7a68;
   --accent-foreground: #ffffff;
-  --danger: #d92d20;
+  --danger: #c4301c;
   --success: #067647;
+  --marker: #ffe066;
+  --brand: #0d2b27;
+  --brand-foreground: #e6f2ef;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --background: #0a0a0a;
-    --foreground: #fafafa;
-    --card: #111113;
-    --muted: #18181b;
-    --muted-foreground: #a1a1aa;
-    --border: #27272a;
-    --accent: #4d7cff;
-    --accent-foreground: #0a0a0a;
+    --background: #0b1211;
+    --foreground: #e8f0ed;
+    --card: #121b19;
+    --muted: #172220;
+    --muted-foreground: #9db0aa;
+    --border: #223330;
+    --accent: #3dd6b5;
+    --accent-foreground: #04201b;
     --danger: #f97066;
     --success: #47cd89;
+    --marker: #6b5a00;
+    --brand: #0a1f1c;
+    --brand-foreground: #e6f2ef;
   }
 }
 
 :root[data-theme="dark"] {
-  --background: #0a0a0a;
-  --foreground: #fafafa;
-  --card: #111113;
-  --muted: #18181b;
-  --muted-foreground: #a1a1aa;
-  --border: #27272a;
-  --accent: #4d7cff;
-  --accent-foreground: #0a0a0a;
+  --background: #0b1211;
+  --foreground: #e8f0ed;
+  --card: #121b19;
+  --muted: #172220;
+  --muted-foreground: #9db0aa;
+  --border: #223330;
+  --accent: #3dd6b5;
+  --accent-foreground: #04201b;
   --danger: #f97066;
   --success: #47cd89;
+  --marker: #6b5a00;
+  --brand: #0a1f1c;
+  --brand-foreground: #e6f2ef;
 }
 
 @theme inline {
@@ -53,6 +64,10 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-danger: var(--danger);
   --color-success: var(--success);
+  --color-marker: var(--marker);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --font-serif: "Source Serif 4 Variable", ui-serif, Georgia, serif;
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
@@ -66,4 +81,54 @@ body {
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+/* The one orchestrated motion on the landing page: the cited passage gets highlighted once. */
+@keyframes mark-sweep {
+  from { background-size: 0% 100%; }
+  to { background-size: 100% 100%; }
+}
+
+.cited-mark {
+  background-image: linear-gradient(var(--marker), var(--marker));
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  border-radius: 2px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cited-mark.sweep {
+    animation: mark-sweep 900ms 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+/* Tailwind v4 resets buttons to the default cursor; clickable things should say so. */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"],
+  summary,
+  a[href],
+  select:not(:disabled),
+  label[for],
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  input[type="file"]:not(:disabled) {
+    cursor: pointer;
+  }
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
 }

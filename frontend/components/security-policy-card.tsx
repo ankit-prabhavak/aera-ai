@@ -2,6 +2,7 @@
 
 import * as React from "react";
 
+import { useConfirm } from "@/components/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { api, ApiError } from "@/lib/api";
@@ -14,6 +15,7 @@ interface Props {
 
 /** Owner-only: require two-factor authentication for everyone in the organization. */
 export function SecurityPolicyCard({ workspaceId, requireMfa, onChanged }: Props) {
+  const { confirm, dialog } = useConfirm();
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [notice, setNotice] = React.useState<string | null>(null);
@@ -21,9 +23,11 @@ export function SecurityPolicyCard({ workspaceId, requireMfa, onChanged }: Props
   async function change(next: boolean) {
     if (
       next &&
-      !window.confirm(
-        "Require two-factor authentication for this organization? Members who have not enrolled will be blocked from its workspaces until they do.",
-      )
+      !(await confirm({
+        title: "Require two-factor authentication?",
+        message: "Members who have not enrolled will be blocked from this organization's workspaces until they do.",
+        confirmLabel: "Require",
+      }))
     ) {
       return;
     }
@@ -50,6 +54,7 @@ export function SecurityPolicyCard({ workspaceId, requireMfa, onChanged }: Props
 
   return (
     <Card>
+      {dialog}
       <CardHeader>
         <CardTitle>Security policy</CardTitle>
       </CardHeader>

@@ -11,7 +11,7 @@ export function buildCsp(nonce: string): string {
     `script-src 'self' 'nonce-${nonce}'${isDev ? " 'unsafe-eval'" : ""}`,
     // Tailwind ships as a stylesheet file; React style={{}} attributes need 'unsafe-inline' for style only.
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob:",
+    "img-src 'self' data: blob: https://res.cloudinary.com",
     "font-src 'self'",
     `connect-src 'self' ${apiOrigin}${isDev ? " ws:" : ""}`,
     "object-src 'none'",

@@ -3,6 +3,7 @@
 import { FileText, RotateCcw, Trash2, Upload } from "lucide-react";
 import * as React from "react";
 
+import { useConfirm } from "@/components/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useResource } from "@/hooks/use-resource";
@@ -21,6 +22,7 @@ const STATUS_STYLE: Record<DocumentStatus, string> = {
 
 export function DocumentsPanel({ workspaceId, role }: { workspaceId: string; role: Role }) {
   const canManage = role === "owner" || role === "admin";
+  const { confirm, dialog } = useConfirm();
   const [status, setStatus] = React.useState<DocumentStatus | "">("");
   const [query, setQuery] = React.useState("");
   const [messages, setMessages] = React.useState<string[]>([]);
@@ -78,6 +80,7 @@ export function DocumentsPanel({ workspaceId, role }: { workspaceId: string; rol
 
   return (
     <Card>
+      {dialog}
       <CardHeader className="flex-row items-center justify-between">
         <CardTitle>Documents</CardTitle>
         {canManage ? (
@@ -185,10 +188,14 @@ export function DocumentsPanel({ workspaceId, role }: { workspaceId: string; rol
                     variant="ghost"
                     size="sm"
                     aria-label={`Delete ${d.filename}`}
-                    onClick={() => {
-                      if (window.confirm(`Delete "${d.filename}"? This also removes its indexed passages.`)) {
-                        void act(() => api(`${base}/${d.id}`, { method: "DELETE" }), "Delete failed");
-                      }
+                    onClick={async () => {
+                      const ok = await confirm({
+                        title: "Delete this document?",
+                        message: `"${d.filename}" and its indexed passages will be removed.`,
+                        confirmLabel: "Delete",
+                        danger: true,
+                      });
+                      if (ok) void act(() => api(`${base}/${d.id}`, { method: "DELETE" }), "Delete failed");
                     }}
                   >
                     <Trash2 className="size-4" aria-hidden />

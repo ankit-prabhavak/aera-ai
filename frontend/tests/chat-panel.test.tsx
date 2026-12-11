@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -104,5 +104,52 @@ describe("ChatPanel security notices", () => {
     await userEvent.click(screen.getByRole("button", { name: /ask/i }));
     expect(await screen.findByText(/instruction-like text/)).toBeInTheDocument();
     expect(screen.getByText(/Links, images or internal instructions/)).toBeInTheDocument();
+  });
+});
+
+describe("ChatPanel history", () => {
+  beforeEach(() => {
+    apiMock.mockReset();
+    streamMock.mockReset();
+  });
+
+  it("lists past conversations and reopens one with its stored citations", async () => {
+    apiMock.mockImplementation(async (path: string) => {
+      if (path.startsWith("/workspaces/w1/conversations?"))
+        return { items: [{ id: "c9", title: "Leave policy", updated_at: "2026-01-01T00:00:00Z" }], total: 1, limit: 50, offset: 0 };
+      if (path === "/workspaces/w1/conversations/c9")
+        return {
+          messages: [
+            { id: "u1", role: "user", content: "How much leave?", citations: [], meta: {} },
+            { id: "a1", role: "assistant", content: "Twenty days [1].", citations: [cite], meta: { warnings: [] } },
+          ],
+        };
+      return undefined;
+    });
+    render(<ChatPanel workspaceId="w1" role="member" />);
+    await userEvent.click(await screen.findByRole("button", { name: "Leave policy" }));
+    expect(await screen.findByText("Twenty days [1].")).toBeInTheDocument();
+    expect(screen.getByText("How much leave?")).toBeInTheDocument();
+    expect(screen.getByText(/leave\.txt, page 2/)).toBeInTheDocument();
+  });
+
+  it("sends a suggestion as a question", async () => {
+    apiMock.mockResolvedValue({ items: [], total: 0, limit: 50, offset: 0 });
+    streamMock.mockResolvedValue(sse([{ type: "done", message_id: "m", answer: "ok", citations: [], meta: {} }]));
+    render(<ChatPanel workspaceId="w1" role="member" />);
+    await userEvent.click(screen.getByRole("button", { name: /Summarize the key points/ }));
+    await waitFor(() => expect(streamMock).toHaveBeenCalled());
+    expect(streamMock.mock.calls[0][1].question).toMatch(/Summarize the key points/);
+  });
+
+  it("deletes a conversation after confirmation", async () => {
+    apiMock.mockImplementation(async (path: string, opts?: { method?: string }) => {
+      if (opts?.method === "DELETE") return undefined;
+      return { items: [{ id: "c9", title: "Old chat", updated_at: "2026-01-01T00:00:00Z" }], total: 1, limit: 50, offset: 0 };
+    });
+    render(<ChatPanel workspaceId="w1" role="member" />);
+    await userEvent.click(await screen.findByRole("button", { name: "Delete conversation Old chat" }));
+    await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Delete" }));
+    await waitFor(() => expect(apiMock).toHaveBeenCalledWith("/workspaces/w1/conversations/c9", { method: "DELETE" }));
   });
 });

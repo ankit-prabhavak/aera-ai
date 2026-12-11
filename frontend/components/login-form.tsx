@@ -59,7 +59,7 @@ export function LoginForm() {
 
   if (challenge) {
     return (
-      <form onSubmit={onVerify} className="space-y-4" noValidate>
+      <form key="mfa" onSubmit={onVerify} className="space-y-4" noValidate>
         <p className="text-sm text-muted-foreground">
           Enter the 6-digit code from your authenticator app, or one of your recovery codes.
         </p>
@@ -84,7 +84,7 @@ export function LoginForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+    <form key="login" onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
       <Field label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register("email")} />
       <Field
         label="Password"
