@@ -16,3 +16,10 @@ coverage/
 .DS_Store
 .local-storage/
 evaluation/results/
+
+
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+crash.log
