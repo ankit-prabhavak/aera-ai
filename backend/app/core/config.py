@@ -33,6 +33,8 @@ class Settings(BaseSettings):
     object_storage_secret_key: SecretStr | None = None
     object_storage_bucket: str = "aera-documents"
     object_storage_region: str = "auto"
+    # True on AWS (EKS): credentials come from the pod's IAM role (IRSA), so no keys are configured.
+    object_storage_use_iam_role: bool = False
     local_storage_path: str = "./.local-storage"
 
     # Uploads
@@ -158,6 +160,12 @@ class Settings(BaseSettings):
         problems: list[str] = []
         if self.storage_backend != "s3":
             problems.append("STORAGE_BACKEND must be s3 (local disk is ephemeral on most hosts)")
+        elif self.object_storage_use_iam_role:
+            if self.object_storage_access_key or self.object_storage_secret_key:
+                problems.append(
+                    "OBJECT_STORAGE_ACCESS_KEY and OBJECT_STORAGE_SECRET_KEY must not be set "
+                    "when OBJECT_STORAGE_USE_IAM_ROLE=true (the IAM role supplies credentials)"
+                )
         elif not (self.object_storage_access_key and self.object_storage_secret_key):
             problems.append("OBJECT_STORAGE_ACCESS_KEY and OBJECT_STORAGE_SECRET_KEY are required")
         if any(o.startswith(("http://localhost", "http://127.0.0.1")) for o in self.cors_origins):
