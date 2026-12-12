@@ -1,0 +1,17 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: aera
+resources:
+  - namespace.yaml
+  - serviceaccount.yaml
+  - configmap.yaml
+  - api.yaml
+  - worker.yaml
+  - frontend.yaml
+  - migrate-job.yaml
+  - ingress.yaml
+images:
+  - name: 625552167867.dkr.ecr.ap-south-1.amazonaws.com/aera-api
+    newTag: 3b365e0
+  - name: 625552167867.dkr.ecr.ap-south-1.amazonaws.com/aera-frontend
+    newTag: 3b365e0

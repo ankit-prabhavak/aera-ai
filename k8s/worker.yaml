@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aera-worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: aera-worker
+  template:
+    metadata:
+      labels:
+        app: aera-worker
+    spec:
+      serviceAccountName: aera-app
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+      containers:
+        - name: worker
+          image: 625552167867.dkr.ecr.ap-south-1.amazonaws.com/aera-api
+          command: ["python", "-m", "app.workers.ingest"]
+          envFrom:
+            - configMapRef:
+                name: aera-config
+            - secretRef:
+                name: aera-secrets
+          resources:
+            requests:
+              cpu: 250m
+              memory: 1536Mi
+            limits:
+              memory: 3Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]

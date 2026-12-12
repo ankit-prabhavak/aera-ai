@@ -1,0 +1,48 @@
+# Enables pgvector and runs the Alembic migrations once. Delete the Job before re-applying
+# with a new image tag (a Job's pod template cannot be edited).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: aera-migrate
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+      containers:
+        - name: migrate
+          image: 625552167867.dkr.ecr.ap-south-1.amazonaws.com/aera-api
+          command: ["sh", "-c"]
+          args:
+            - |
+              set -e
+              python - <<'PY'
+              import asyncio, os
+              from sqlalchemy import text
+              from sqlalchemy.ext.asyncio import create_async_engine
+
+              async def main():
+                  engine = create_async_engine(os.environ["DATABASE_URL"])
+                  async with engine.begin() as conn:
+                      await conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
+                  await engine.dispose()
+
+              asyncio.run(main())
+              PY
+              alembic upgrade head
+          envFrom:
+            - configMapRef:
+                name: aera-config
+            - secretRef:
+                name: aera-secrets
+          resources:
+            requests:
+              cpu: 100m
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]

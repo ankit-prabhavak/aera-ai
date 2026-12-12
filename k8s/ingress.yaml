@@ -1,0 +1,34 @@
+# One internet-facing ALB for both hostnames; the wildcard ACM certificate covers both
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: aera
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP":80},{"HTTPS":443}]'
+    alb.ingress.kubernetes.io/ssl-redirect: "443"
+    alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:ap-south-1:625552167867:certificate/20ff66fb-b302-4f52-97fd-6a3a387fac12
+spec:
+  ingressClassName: alb
+  rules:
+    - host: aera.prabhavak.in
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: aera-frontend
+                port:
+                  number: 3000
+    - host: api.aera.prabhavak.in
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: aera-api
+                port:
+                  number: 8000
