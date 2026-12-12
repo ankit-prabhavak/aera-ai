@@ -31,16 +31,26 @@ class S3Storage:
     """boto3 is synchronous, so calls run in a worker thread to keep the event loop free."""
 
     def __init__(self, settings: Settings) -> None:
+        self._bucket = settings.object_storage_bucket
+        config = Config(retries={"max_attempts": 3, "mode": "standard"}, connect_timeout=10, read_timeout=60)
+        if settings.object_storage_use_iam_role:
+            # No explicit keys: boto3 finds the pod's IAM role credentials (IRSA) on its own.
+            self._client = boto3.client(
+                "s3",
+                endpoint_url=settings.object_storage_endpoint,
+                region_name=settings.object_storage_region,
+                config=config,
+            )
+            return
         if not (settings.object_storage_access_key and settings.object_storage_secret_key):
             raise StorageError("OBJECT_STORAGE_ACCESS_KEY and OBJECT_STORAGE_SECRET_KEY are required for s3 storage")
-        self._bucket = settings.object_storage_bucket
         self._client = boto3.client(
             "s3",
             endpoint_url=settings.object_storage_endpoint,
             aws_access_key_id=settings.object_storage_access_key.get_secret_value(),
             aws_secret_access_key=settings.object_storage_secret_key.get_secret_value(),
             region_name=settings.object_storage_region,
-            config=Config(retries={"max_attempts": 3, "mode": "standard"}, connect_timeout=10, read_timeout=60),
+            config=config,
         )
 
     async def put(self, key: str, data: bytes, content_type: str) -> None:
