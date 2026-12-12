@@ -1,0 +1,22 @@
+# Non-secret settings. No OBJECT_STORAGE_*_KEY values on purpose: S3 access is through the IAM role.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aera-config
+data:
+  ENVIRONMENT: "production"
+  CORS_ORIGINS: "https://aera.prabhavak.in"
+  APP_BASE_URL: "https://aera.prabhavak.in"
+  STORAGE_BACKEND: "s3"
+  OBJECT_STORAGE_USE_IAM_ROLE: "true"
+  OBJECT_STORAGE_REGION: "ap-south-1"
+  OBJECT_STORAGE_BUCKET: "aera-files-625552167867-aps1"
+  EMAIL_BACKEND: "resend"
+  EMAIL_FROM: "no-reply@prabhavak.in"
+  LLM_PROVIDER: "openrouter"
+  LLM_MODEL: "openai/gpt-oss-20b"
+  RATE_LIMIT_ENABLED: "true"
+  RATE_LIMIT_BACKEND: "postgres"
+  TRUSTED_PROXY_COUNT: "1"
+  RUN_INGESTION_WORKER: "false"
+  LANGSMITH_TRACING: "false"
