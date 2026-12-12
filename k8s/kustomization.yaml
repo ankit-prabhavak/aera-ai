@@ -12,6 +12,6 @@ resources:
   - ingress.yaml
 images:
   - name: 625552167867.dkr.ecr.ap-south-1.amazonaws.com/aera-api
-    newTag: 3b365e0
+    newTag: dda2e2e
   - name: 625552167867.dkr.ecr.ap-south-1.amazonaws.com/aera-frontend
     newTag: 3b365e0
