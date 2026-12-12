@@ -185,7 +185,7 @@ export function AuthFormShell({
           </p>
 
           <p className="mt-2 text-xs text-white/60">
-            AERA · Your organization's knowledge assistant
+            AERA · Your organization&apos;s knowledge assistant
           </p>
         </div>
       </section>
