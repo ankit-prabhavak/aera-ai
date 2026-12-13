@@ -18,6 +18,8 @@ RUN if [ "$INSTALL_ML" = "true" ]; then \
 # Bake model weights into the image so cold starts never depend on Hugging Face being reachable.
 ARG EMBEDDING_MODEL=BAAI/bge-small-en-v1.5
 ENV HF_HOME=/opt/hf
+# Create the directory even when no model is baked in, so the runtime stage's COPY never fails.
+RUN mkdir -p /opt/hf
 RUN if [ "$INSTALL_ML" = "true" ]; then \
       python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('${EMBEDDING_MODEL}')"; \
     fi
