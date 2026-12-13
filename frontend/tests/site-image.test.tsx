@@ -19,7 +19,7 @@ describe("SiteImage", () => {
     const video = container.querySelector("video")!;
     expect(video).toHaveAttribute("src", "/images/demo.mp4");
     expect(video).toHaveAttribute("poster", "/images/poster.jpg");
-    expect(video).toHaveAttribute("controls");
+    expect(video).not.toHaveAttribute("controls"); // decorative looping demo
     rerender(<SiteImage name={"c" as never} />);
     expect(screen.getByRole("img", { name: /Put a photo here/ })).toBeInTheDocument();
   });
