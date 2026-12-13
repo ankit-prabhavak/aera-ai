@@ -114,4 +114,4 @@ I'd rather list these than hide them.
 
 ## License
 
-Add a license of your choice here (for example MIT) before inviting contributions.
+MIT. See [LICENSE](LICENSE). Contributions are welcome; read [CONTRIBUTING.md](CONTRIBUTING.md) first.
