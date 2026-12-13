@@ -4,7 +4,7 @@ A multi-tenant knowledge-intelligence platform. Teams upload their documents, as
 
 **Live demo:** https://aera.prabhavak.in/login
 
-![AERA chat with answers cited from the user's documents](docs/images/chat.png)
+![AERA chat with answers cited from the user's documents](docs/images/chat.jpg)
 
 ## What it does
 
