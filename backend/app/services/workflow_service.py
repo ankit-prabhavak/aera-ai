@@ -43,7 +43,19 @@ _checkpointer_ready = False
 
 
 def checkpoint_dsn(settings: Settings) -> str:
-    return settings.database_url.replace("postgresql+asyncpg://", "postgresql://", 1)
+    """libpq DSN for LangGraph's psycopg checkpointer, derived from the SQLAlchemy asyncpg URL.
+
+    asyncpg spells the TLS setting `ssl`; libpq (psycopg) only knows `sslmode`, and rejects `ssl`.
+    """
+    from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+
+    parts = urlsplit(settings.database_url.replace("postgresql+asyncpg://", "postgresql://", 1))
+    query: list[tuple[str, str]] = []
+    for key, value in parse_qsl(parts.query, keep_blank_values=True):
+        if key == "ssl":
+            key, value = "sslmode", {"true": "require", "false": "disable"}.get(value.lower(), value)
+        query.append((key, value))
+    return urlunsplit(parts._replace(query=urlencode(query)))
 
 
 @asynccontextmanager
